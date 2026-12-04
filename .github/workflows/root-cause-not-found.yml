@@ -1,0 +1,41 @@
+name: Build "Root Cause Not Found"
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install LaTeX and pandoc
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pandoc \
+            texlive-latex-base \
+            texlive-latex-recommended \
+            texlive-latex-extra \
+            texlive-fonts-recommended \
+            texlive-pictures \
+            lmodern
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install nbconvert
+        run: pip install nbconvert
+
+      - name: Build talk.pdf and handout.pdf
+        run: root-cause-not-found/build.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: root-cause-not-found-pdfs
+          path: |
+            root-cause-not-found/talk.pdf
+            root-cause-not-found/handout.pdf
